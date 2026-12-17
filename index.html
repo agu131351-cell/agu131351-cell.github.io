@@ -128,6 +128,54 @@
     padding-left:8px;
   }
   .part-label:first-of-type{margin-top:0;}
+  .time-guide{
+    background:#fff;
+    border:1px solid var(--line);
+    border-left:4px solid var(--brass);
+    border-radius:10px;
+    padding:14px 18px;
+    margin-bottom:20px;
+  }
+  .time-guide summary{
+    cursor:pointer;
+    font-weight:bold;
+    color:var(--navy-deep);
+    font-size:14.5px;
+  }
+  .time-guide-body{
+    margin-top:12px;
+  }
+  .time-guide-body p{
+    font-size:13.5px;
+    color:#4B5563;
+    margin:0 0 12px;
+  }
+  .time-guide-table{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:10px;
+    font-size:13px;
+  }
+  .time-guide-table th, .time-guide-table td{
+    border:1px solid var(--line);
+    padding:8px 10px;
+    text-align:left;
+  }
+  .time-guide-table th{
+    background:var(--brass-soft);
+    color:var(--navy-deep);
+    font-family:var(--mono);
+    font-size:11.5px;
+  }
+  .time-guide-table .total-row td{
+    font-weight:bold;
+    background:#F8FAFC;
+  }
+  .time-guide-note{
+    font-size:12.5px;
+    color:#9CA3AF;
+    margin-bottom:0;
+  }
   .pattern-card{
     display:flex;
     align-items:center;
@@ -172,6 +220,14 @@
     white-space:nowrap;
     text-align:right;
   }
+  .pattern-card.advanced{
+    border-left-color:#B91C1C;
+    background:#FFF8F7;
+  }
+  .pattern-card.advanced .tag{
+    color:#B91C1C;
+    font-size:14px;
+  }
 
   .quiz-header{
     display:flex;
@@ -181,6 +237,35 @@
     font-family:var(--mono);
     font-size:13px;
     color:var(--navy);
+  }
+  .timer-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+    font-family:var(--mono);
+    font-size:13px;
+  }
+  .timer-toggle{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    color:var(--navy);
+    cursor:pointer;
+    user-select:none;
+  }
+  .timer-count{
+    font-weight:bold;
+    color:#374151;
+  }
+  .timer-count.warn{
+    color:#B91C1C;
+  }
+  .time-summary{
+    font-family:var(--mono);
+    font-size:13px;
+    color:#6B7280;
+    margin-top:6px;
   }
   .progress-bar{
     height:6px;
@@ -880,6 +965,23 @@
 
   <section id="menuScreen">
     <p class="lead">Part5・6・7を1つにまとめた演習ページです。パートごと・設問パターンごとに演習でき、1問ずつ解答→即解説確認、全問終了後に正答率が表示されます。</p>
+
+    <details class="time-guide">
+      <summary>⏱ TOEIC Reading の時間配分の目安を見る</summary>
+      <div class="time-guide-body">
+        <p>Reading セクションは100問・75分間です。下の表はパートごとの目安時間と、1問あたりの時間の目安です。演習画面に表示される時間制限も、この目安にもとづいています。</p>
+        <table class="time-guide-table">
+          <tr><th>パート</th><th>問題数</th><th>目安時間</th><th>1問あたり</th></tr>
+          <tr><td>Part 5（短文穴埋め）</td><td>30問</td><td>10分</td><td>20秒</td></tr>
+          <tr><td>Part 6（長文穴埋め）</td><td>16問</td><td>10分</td><td>35秒</td></tr>
+          <tr><td>Part 7（単一文書）</td><td>29問</td><td>30分</td><td>60秒以内</td></tr>
+          <tr><td>Part 7（複数文書）</td><td>25問</td><td>25分</td><td>60秒</td></tr>
+          <tr class="total-row"><td>合計</td><td>100問</td><td>75分</td><td>-</td></tr>
+        </table>
+        <p class="time-guide-note">演習中の「時間制限」トグルをONにすると、この目安時間にもとづいて1問ごとにカウントダウンが表示され、解答時間と時間オーバーが記録されます。OFFにすると時間を気にせずじっくり解けます。</p>
+      </div>
+    </details>
+
     <div class="part-tabs" id="partTabs"></div>
     <div id="menuContainer"></div>
   </section>
@@ -888,6 +990,10 @@
     <div class="quiz-header">
       <span id="quizPatternLabel"></span>
       <span id="quizProgressLabel"></span>
+    </div>
+    <div class="timer-row">
+      <label class="timer-toggle"><input type="checkbox" id="timerToggle" checked> 時間制限</label>
+      <span class="timer-count" id="timerCount"></span>
     </div>
     <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
 
@@ -913,6 +1019,7 @@
       <div style="font-family:var(--mono);color:var(--brass);letter-spacing:2px;font-size:12px;">RESULT</div>
       <div class="score-huge" id="scoreHuge">0<span>/10</span></div>
       <div class="rate" id="scoreRate">正答率 0%</div>
+      <div class="time-summary" id="timeSummary"></div>
       <div class="review-list" id="reviewList"></div>
       <div class="result-actions">
         <button class="btn secondary" id="retryBtn">同じパターンをもう一度</button>
@@ -950,7 +1057,6 @@
   <p>語尾からも判別できます。<b>-tion / -ment / -ness / -ity</b> → 名詞、<b>-ive / -ous / -able / -al</b> → 形容詞、<b>-ly</b> → 副詞（ただし friendly, costly のように -ly でも形容詞の語がある点に注意）。</p>
     <div class="clm-pitfall"><b>つまずきやすいポイント：</b>friendly・costly・lovely・timely のように「-lyで終わるのに形容詞」の単語がある点に注意。また to accommodate のように動詞由来の語は、-ing形が動名詞（名詞扱い）なのか現在分詞（形容詞扱い）なのかを、直前直後の語句から必ず確認しましょう。</div>
   <p><a href="columns/part-of-speech.html" style="color:var(--navy);font-weight:bold;font-size:13.5px;">→ 品詞問題の解き方をさらに詳しく見る</a></p>
-  <p><a href="advanced/part-of-speech-advanced.html" style="color:#B91C1C;font-weight:bold;font-size:13.5px;">→ 腕試し：品詞問題の応用問題（TOEIC 700点以上向け）</a></p>
   <div class="clm-example">
     <span class="clm-ex-label">例題</span>
     <div class="clm-qtext">The board members praised the manager's ------- leadership during the crisis.</div>
@@ -988,7 +1094,6 @@
   </ul>
     <div class="clm-pitfall"><b>つまずきやすいポイント：</b>日本語訳だけで判断せず、後ろに続く前置詞とセットで覚えるのがコツです（例：comply with、be responsible for）。意味が似ている単語でも、自動詞・他動詞の違いによって文の形自体が変わってしまう点にも注意しましょう。</div>
   <p><a href="columns/vocabulary.html" style="color:var(--navy);font-weight:bold;font-size:13.5px;">→ 語彙問題の解き方をさらに詳しく見る</a></p>
-  <p><a href="advanced/vocabulary-advanced.html" style="color:#B91C1C;font-weight:bold;font-size:13.5px;">→ 腕試し：語彙問題の応用問題（TOEIC 700点以上向け）</a></p>
   <div class="clm-example">
     <span class="clm-ex-label">例題</span>
     <div class="clm-qtext">The airline offered passengers a ------- of complimentary meals and beverages during the delay.</div>
@@ -1027,7 +1132,6 @@
   </ul>
     <div class="clm-pitfall"><b>つまずきやすいポイント：</b>時を示す語句が空所からかなり離れた場所にあることも多いため、空所の前後だけでなく文全体を読む習慣をつけましょう。by the time ～／since ～のような表現は、未来完了・現在完了のどちらと結びつくか紛らわしいので要注意です。</div>
   <p><a href="columns/tense-voice.html" style="color:var(--navy);font-weight:bold;font-size:13.5px;">→ 時制・態・数の一致の解き方をさらに詳しく見る</a></p>
-  <p><a href="advanced/tense-voice-advanced.html" style="color:#B91C1C;font-weight:bold;font-size:13.5px;">→ 腕試し：時制・態の応用問題（TOEIC 700点以上向け）</a></p>
   <div class="clm-example">
     <span class="clm-ex-label">例題</span>
     <div class="clm-qtext">By next Friday, the design team ------- the prototype for over two months.</div>
@@ -1065,7 +1169,6 @@
   </table>
     <div class="clm-pitfall"><b>つまずきやすいポイント：</b>意味が似ていても品詞（後ろに続く形）が違えば正解にはなりません。despite（前置詞）とalthough（接続詞）のように、意味は同じでも後ろにSV(文)が来るか名詞(句)が来るかで使い分けが決まる点を必ず確認しましょう。</div>
   <p><a href="columns/prepositions-conjunctions.html" style="color:var(--navy);font-weight:bold;font-size:13.5px;">→ 前置詞・接続詞・接続副詞の識別をさらに詳しく見る</a></p>
-  <p><a href="advanced/prepositions-conjunctions-advanced.html" style="color:#B91C1C;font-weight:bold;font-size:13.5px;">→ 腕試し：前置詞・接続詞の応用問題（TOEIC 700点以上向け）</a></p>
   <div class="clm-example">
     <span class="clm-ex-label">例題</span>
     <div class="clm-qtext">The flight was delayed for several hours; -------, many passengers missed their connecting flights.</div>
@@ -1099,7 +1202,6 @@
   <p>Part6の約半分の設問は、実はPart5と同じ「空所の前後だけ」で解ける文法・語彙問題です。まずは文書全体を読まずに、空所の前後1文だけで解けないか試しましょう。解けない場合のみ、文書全体の目的（お知らせ／依頼／謝罪／案内）を確認します。</p>
     <div class="clm-pitfall"><b>つまずきやすいポイント：</b>選択肢の中に「文法的には正しいが文脈に合わない」紛らわしい選択肢が混ざっていることが多いパターンです。空所だけを見て早合点せず、文末まで読んでから選択肢を絞り込みましょう。</div>
   <p><a href="columns/part6-fill-in-blank.html" style="color:var(--navy);font-weight:bold;font-size:13.5px;">→ 語彙・文法穴埋めの解き方をさらに詳しく見る</a></p>
-  <p><a href="advanced/part6-fill-in-blank-advanced.html" style="color:#B91C1C;font-weight:bold;font-size:13.5px;">→ 腕試し：語彙・文法穴埋めの応用問題（TOEIC 700点以上向け）</a></p>
   <div class="clm-example">
     <span class="clm-ex-label">例題</span>
     <div class="clm-passage">Dear Team,
@@ -1139,7 +1241,6 @@ Please note that the server maintenance originally scheduled for Friday night ha
   </ul>
     <div class="clm-pitfall"><b>つまずきやすいポイント：</b>選んだ文を実際にあてはめて読み、前後の代名詞・指示語（this, that, it, such ~ など）や接続表現が不自然につながっていないかを確認するのが最終チェックとして有効です。</div>
   <p><a href="columns/sentence-insertion.html" style="color:var(--navy);font-weight:bold;font-size:13.5px;">→ 文選択問題の解き方をさらに詳しく見る</a></p>
-  <p><a href="advanced/sentence-insertion-advanced.html" style="color:#B91C1C;font-weight:bold;font-size:13.5px;">→ 腕試し：文選択問題の応用問題（TOEIC 700点以上向け）</a></p>
   <div class="clm-example">
     <span class="clm-ex-label">例題</span>
     <div class="clm-passage">Thank you for your recent purchase from GadgetHub. Unfortunately, the item you ordered is currently on backorder. ------- We expect the new shipment to arrive within 10 business days, at which point your order will be shipped immediately.</div>
@@ -1173,7 +1274,6 @@ Please note that the server maintenance originally scheduled for Friday night ha
   <p>"What is the purpose of...?" のように文書全体のねらいを問う設問です。文書の冒頭1〜2文と件名（Subject）を重点的に読めば、多くの場合すぐに判断できます。</p>
     <div class="clm-pitfall"><b>つまずきやすいポイント：</b>最初の段落、特に最初の1〜2文に主旨が書かれていることが多いですが、Eメールでは件名（Subject）にも重要な手がかりが含まれています。件名を読み飛ばさないようにしましょう。</div>
   <p><a href="columns/main-idea-purpose.html" style="color:var(--navy);font-weight:bold;font-size:13.5px;">→ 主旨・目的問題の解き方をさらに詳しく見る</a></p>
-  <p><a href="advanced/main-idea-purpose-advanced.html" style="color:#B91C1C;font-weight:bold;font-size:13.5px;">→ 腕試し：主旨・目的問題の応用問題（TOEIC 700点以上向け）</a></p>
   <div class="clm-example">
     <span class="clm-ex-label">例題</span>
     <div class="clm-passage">To All Residents of Maple Court Apartments:
@@ -1208,7 +1308,6 @@ This notice is to inform you that the annual fire safety inspection will be cond
   <p>"What is mentioned about...?" "When will...?" のように具体的な情報を問う設問です。設問のキーワード（固有名詞・数字・日付）を本文でスキャンし、その周辺だけを精読するのがコツです。</p>
     <div class="clm-pitfall"><b>つまずきやすいポイント：</b>設問文のキーワードをそのまま本文で探すと見つからないことがあります。本文では言い換え（パラフレーズ）された表現で書かれていることが多いため、同義表現を探す意識を持ちましょう。</div>
   <p><a href="columns/detail-questions.html" style="color:var(--navy);font-weight:bold;font-size:13.5px;">→ 詳細問題の解き方をさらに詳しく見る</a></p>
-  <p><a href="advanced/detail-questions-advanced.html" style="color:#B91C1C;font-weight:bold;font-size:13.5px;">→ 腕試し：詳細問題の応用問題（TOEIC 700点以上向け）</a></p>
   <div class="clm-example">
     <span class="clm-ex-label">例題</span>
     <div class="clm-passage">The Cedar Street Farmers Market will run every Saturday from May through October, 8 a.m. to 1 p.m. New this year, the market will feature a rotating lineup of food trucks starting at 11 a.m. each week. Vendors interested in participating should register online at least two weeks before their desired date.</div>
@@ -1241,7 +1340,6 @@ This notice is to inform you that the annual fire safety inspection will be cond
   <p>"The word '...' is closest in meaning to" という形式です。辞書的な意味を丸暗記するのではなく、その一文の中でどう使われているかという文脈上の意味を優先しましょう。</p>
     <div class="clm-pitfall"><b>つまずきやすいポイント：</b>address（対処する／住所）のように複数の意味を持つ多義語は、文脈での使われ方を必ず確認してから判断しましょう。単語単体の意味だけで即答するのは危険です。</div>
   <p><a href="columns/synonym-questions.html" style="color:var(--navy);font-weight:bold;font-size:13.5px;">→ 同義語問題の解き方をさらに詳しく見る</a></p>
-  <p><a href="advanced/synonym-questions-advanced.html" style="color:#B91C1C;font-weight:bold;font-size:13.5px;">→ 腕試し：同義語問題の応用問題（TOEIC 700点以上向け）</a></p>
   <div class="clm-example">
     <span class="clm-ex-label">例題</span>
     <div class="clm-passage">Due to the recent surge in online orders, our fulfillment center has been operating at full capacity. We are actively hiring additional staff to address this challenge and expect processing times to return to normal within two weeks.</div>
@@ -1274,7 +1372,6 @@ This notice is to inform you that the annual fire safety inspection will be cond
   <p>"What is NOT mentioned / indicated?" という設問です。選択肢を1つずつ本文と照合し、本文に書かれている内容から消去していきます。本文に「書かれていない」または「事実と異なる」ものが正解です。</p>
     <div class="clm-pitfall"><b>つまずきやすいポイント：</b>選択肢を1つずつ本文と照合し、本文に書かれているものを消していく消去法が基本です。時間がかかりやすいパターンなので、他の設問を先に解いてから戻ってくる戦略も有効です。</div>
   <p><a href="columns/not-questions.html" style="color:var(--navy);font-weight:bold;font-size:13.5px;">→ NOT問題の解き方をさらに詳しく見る</a></p>
-  <p><a href="advanced/not-questions-advanced.html" style="color:#B91C1C;font-weight:bold;font-size:13.5px;">→ 腕試し：NOT問題の応用問題（TOEIC 700点以上向け）</a></p>
   <div class="clm-example">
     <span class="clm-ex-label">例題</span>
     <div class="clm-passage">Welcome to Lakeside Fitness Center. Membership includes unlimited access to the gym floor, all group classes, and locker room facilities. Personal training sessions and towel service are available for an additional fee. Guest passes are not included with any membership tier.</div>
@@ -1307,7 +1404,6 @@ This notice is to inform you that the annual fire safety inspection will be cond
   <p>"What is suggested / implied about...?" という設問です。本文に直接書かれていない内容を、書かれている事実から論理的に推測します。「言い換え」や「間接的な根拠」を探すのがポイントです。</p>
     <div class="clm-pitfall"><b>つまずきやすいポイント：</b>本文に直接書かれていない情報を推測させる設問ですが、根拠は必ず本文の中にあります。自分の常識や一般論で判断せず、本文のどの記述から推測できるかを常に意識しましょう。</div>
   <p><a href="columns/inference-questions.html" style="color:var(--navy);font-weight:bold;font-size:13.5px;">→ 推測問題の解き方をさらに詳しく見る</a></p>
-  <p><a href="advanced/inference-questions-advanced.html" style="color:#B91C1C;font-weight:bold;font-size:13.5px;">→ 腕試し：推測問題の応用問題（TOEIC 700点以上向け）</a></p>
   <div class="clm-example">
     <span class="clm-ex-label">例題</span>
     <div class="clm-passage">Dear Mr. Alvarez,
@@ -1342,7 +1438,6 @@ We received your request to expedite shipping on order #5521. While we cannot gu
   <p>"What does the writer mean by '...'?" という設問です。文字通りの意味ではなく、会話の流れの中でその発言がどんな「意図・機能」を持つかを考えます。</p>
     <div class="clm-pitfall"><b>つまずきやすいポイント：</b>対象の発言の直前・直後の文脈と、話者の立場（依頼する側か、答える側か）を必ず確認しましょう。発言だけを単独で読むと、意図を取り違えやすくなります。</div>
   <p><a href="columns/intent-questions.html" style="color:var(--navy);font-weight:bold;font-size:13.5px;">→ 意図問題の解き方をさらに詳しく見る</a></p>
-  <p><a href="advanced/intent-questions-advanced.html" style="color:#B91C1C;font-weight:bold;font-size:13.5px;">→ 腕試し：意図問題の応用問題（TOEIC 700点以上向け）</a></p>
   <div class="clm-example">
     <span class="clm-ex-label">例題</span>
     <div class="clm-passage">Karen [2:10 PM]: Are you still at the printer? I need the handouts for the 3 o'clock meeting.
@@ -1377,7 +1472,6 @@ Karen [2:12 PM]: Perfect timing.</div>
   <p>2つ・3つの文書の情報を組み合わせないと解けない設問です。設問文に出た固有名詞・数字を手がかりに、別の文書へジャンプして照合しましょう。</p>
     <div class="clm-pitfall"><b>つまずきやすいポイント：</b>1つの文書だけでは解けない設問です。設問文に登場する固有名詞・数字・日付をヒントに、もう一方の文書の該当箇所を探しにいくのがコツです。</div>
   <p><a href="columns/cross-reference.html" style="color:var(--navy);font-weight:bold;font-size:13.5px;">→ クロスリファレンス問題の解き方をさらに詳しく見る</a></p>
-  <p><a href="advanced/cross-reference-advanced.html" style="color:#B91C1C;font-weight:bold;font-size:13.5px;">→ 腕試し：クロスリファレンス問題の応用問題（TOEIC 700点以上向け）</a></p>
   <div class="clm-example">
     <span class="clm-ex-label">例題</span>
     <div class="clm-passage">【会員規約（抜粋）】
@@ -4521,7 +4615,660 @@ const PATTERNS = {
       }
     ],
     "part": 7
-  }
+  },
+  "ADV5": {
+  "part": 5,
+  "name": "応用",
+  "label": "Part5 応用演習（700点以上向け）",
+  "desc": "形だけでは解けない、意味・文脈で判断する応用問題",
+  "items": [
+    {
+      "q": "The new packaging was redesigned to be more ------- without compromising on product quality.",
+      "c": [
+        "economic",
+        "economical",
+        "economy",
+        "economically"
+      ],
+      "a": 1,
+      "ex": "economic（経済の）と economical（経済的な＝費用対効果が高い）はどちらも形容詞で紛らわしいですが、「質を保ちながら費用を抑えた」という文脈では economical が正解です。"
+    },
+    {
+      "q": "The HR manager gave ------- advice on how to handle the client's complaint calmly.",
+      "c": [
+        "sensible",
+        "sensitive",
+        "sense",
+        "senseless"
+      ],
+      "a": 0,
+      "ex": "sensible（思慮分別のある）と sensitive（敏感な）は似た形容詞ですが、「クレームへの冷静な対処法についての助言」という文脈では sensible が適切です。"
+    },
+    {
+      "q": "The company has reported steady profit growth for five ------- quarters, according to the latest earnings report.",
+      "c": [
+        "successful",
+        "successive",
+        "success",
+        "succeed"
+      ],
+      "a": 1,
+      "ex": "successful（成功した）ではなく、「連続する」という意味の successive が正解。five successive quarters で「5四半期連続で」という意味になります。"
+    },
+    {
+      "q": "Please ------- that all safety equipment has been inspected before the night shift begins.",
+      "c": [
+        "assure",
+        "ensure",
+        "insure",
+        "reassure"
+      ],
+      "a": 1,
+      "ex": "ensure（〜を確実にする）が正解。assure は通常、人を目的語にとり「人を安心させる」という意味で使われます。"
+    },
+    {
+      "q": "The company decided to ------- a flexible work policy in order to improve employee retention.",
+      "c": [
+        "adopt",
+        "adapt",
+        "opt",
+        "co-opt"
+      ],
+      "a": 0,
+      "ex": "adopt a policy（方針を採用する）は頻出のコロケーション。adapt は「適応する」という意味で、通常 adapt to の形で使われます。"
+    },
+    {
+      "q": "Managers were asked to handle the layoff announcements in a ------- manner to avoid causing panic among staff.",
+      "c": [
+        "discreet",
+        "discrete",
+        "discounted",
+        "discerning"
+      ],
+      "a": 0,
+      "ex": "discreet（思慮深く目立たないよう配慮する）が正解。discrete（別々の、個別の）とスペルが似ていますが意味が異なります。"
+    },
+    {
+      "q": "The board strongly recommended that the revised budget proposal ------- submitted by the end of the month.",
+      "c": [
+        "is",
+        "be",
+        "was",
+        "will be"
+      ],
+      "a": 1,
+      "ex": "recommend that 〜（要求・提案を表す動詞）に続くthat節では、動詞は原形（仮定法現在）になります。正解は be。"
+    },
+    {
+      "q": "Once the new safety regulations ------- into effect next quarter, all vendors will be required to update their certification documents.",
+      "c": [
+        "go",
+        "will go",
+        "have gone",
+        "went"
+      ],
+      "a": 0,
+      "ex": "once・when・after などが導く時の副詞節の中では、未来のことでも現在形で表します。正解は go。"
+    },
+    {
+      "q": "By the time the auditors arrived, the finance team ------- all of the discrepancies in the quarterly report.",
+      "c": [
+        "resolved",
+        "had resolved",
+        "have resolved",
+        "resolve"
+      ],
+      "a": 1,
+      "ex": "「監査人が到着するまでに」という過去の時点よりさらに前に完了していた動作を表すため、過去完了形 had resolved が正解です。"
+    },
+    {
+      "q": "The seminar is designed not only for new employees ------- for managers seeking a refresher on compliance policies.",
+      "c": [
+        "but also",
+        "also",
+        "and",
+        "or"
+      ],
+      "a": 0,
+      "ex": "not only A but also B（AだけでなくBも）の相関接続詞のセットを完成させる but also が正解です。"
+    },
+    {
+      "q": "The shipment was delayed by the storm; -------, the warehouse team adjusted the delivery schedule accordingly.",
+      "c": [
+        "therefore",
+        "however",
+        "although",
+        "because"
+      ],
+      "a": 0,
+      "ex": "セミコロンの後ろには接続副詞が入ります。although・because は接続詞のためここでは使えません。因果関係から therefore が正解です。"
+    },
+    {
+      "q": "The delivery will proceed as scheduled ------- weather conditions remain favorable throughout the week.",
+      "c": [
+        "provided that",
+        "despite",
+        "although",
+        "in case"
+      ],
+      "a": 0,
+      "ex": "provided that 〜（〜という条件であれば）が「天候が良好であれば」という文意に合います。despite・although は逆接のため不適切です。"
+    },
+    {
+      "q": "The renovation project will require a ------- amount of time and resources before completion.",
+      "c": [
+        "considerable",
+        "considerate",
+        "consideration",
+        "considerably"
+      ],
+      "a": 0,
+      "ex": "considerable（かなりの、相当な）が amount を修飾する形容詞として適切です。considerate（思いやりのある）は通常、人を形容する語で意味が合いません。"
+    },
+    {
+      "q": "With the departure of several senior staff members -------, the department began preparing a transition plan.",
+      "c": [
+        "imminent",
+        "eminent",
+        "imminently",
+        "eminence"
+      ],
+      "a": 0,
+      "ex": "\"with + 名詞 + 形容詞\" の構文で「〜が差し迫っている状態で」を表します。imminent（差し迫った）が正解。eminent（著名な）とは意味が異なります。"
+    },
+    {
+      "q": "The two finalists were awarded first and second place, -------.",
+      "c": [
+        "respectively",
+        "respectfully",
+        "respective",
+        "respect"
+      ],
+      "a": 0,
+      "ex": "respectively（それぞれ、順に）が正解。respectfully（敬意を表して）とスペルが似ていますが意味は全く異なります。"
+    }
+  ]
+},
+  "ADV6": {
+  "part": 6,
+  "name": "応用",
+  "label": "Part6 応用演習（700点以上向け）",
+  "desc": "文書全体の流れと定型表現を踏まえた応用問題",
+  "items": [
+    {
+      "passageId": "ADV6-1",
+      "blankNo": 131,
+      "passage": "Dear Valued Partners,\n\nWe are writing to inform you that the launch of our updated inventory platform, originally scheduled for March 3, has been (131)___ to March 17. This adjustment will allow our development team additional time to resolve a handful of compatibility issues identified during final testing.\n\nAlthough the delay is (132)___, we are confident that the extra testing period will result in a more stable platform for all users. In the meantime, please continue to use the current system until further (133)___.\n\nWe apologize for any (134)___ this may cause and appreciate your patience.",
+      "q": "(131)に入る最も適切な語句を選びなさい。",
+      "c": [
+        "postponed",
+        "postpone",
+        "postponing",
+        "postponement"
+      ],
+      "a": 0,
+      "ex": "has been の直後なので過去分詞が必要です。postponed（延期された）が正解。"
+    },
+    {
+      "passageId": "ADV6-1",
+      "blankNo": 132,
+      "passage": "Dear Valued Partners,\n\nWe are writing to inform you that the launch of our updated inventory platform, originally scheduled for March 3, has been (131)___ to March 17. This adjustment will allow our development team additional time to resolve a handful of compatibility issues identified during final testing.\n\nAlthough the delay is (132)___, we are confident that the extra testing period will result in a more stable platform for all users. In the meantime, please continue to use the current system until further (133)___.\n\nWe apologize for any (134)___ this may cause and appreciate your patience.",
+      "q": "(132)に入る最も適切な語句を選びなさい。",
+      "c": [
+        "regrettable",
+        "regretful",
+        "regret",
+        "regrettably"
+      ],
+      "a": 0,
+      "ex": "主語が \"The delay\"（出来事）なので、出来事を形容する regrettable（遺憾である）が正解。regretful は人の感情を形容する語です。"
+    },
+    {
+      "passageId": "ADV6-1",
+      "blankNo": 133,
+      "passage": "Dear Valued Partners,\n\nWe are writing to inform you that the launch of our updated inventory platform, originally scheduled for March 3, has been (131)___ to March 17. This adjustment will allow our development team additional time to resolve a handful of compatibility issues identified during final testing.\n\nAlthough the delay is (132)___, we are confident that the extra testing period will result in a more stable platform for all users. In the meantime, please continue to use the current system until further (133)___.\n\nWe apologize for any (134)___ this may cause and appreciate your patience.",
+      "q": "(133)に入る最も適切な語句を選びなさい。",
+      "c": [
+        "notice",
+        "announcement",
+        "update",
+        "advice"
+      ],
+      "a": 0,
+      "ex": "until further notice（追って通知があるまで）は決まり文句です。"
+    },
+    {
+      "passageId": "ADV6-1",
+      "blankNo": 134,
+      "passage": "Dear Valued Partners,\n\nWe are writing to inform you that the launch of our updated inventory platform, originally scheduled for March 3, has been (131)___ to March 17. This adjustment will allow our development team additional time to resolve a handful of compatibility issues identified during final testing.\n\nAlthough the delay is (132)___, we are confident that the extra testing period will result in a more stable platform for all users. In the meantime, please continue to use the current system until further (133)___.\n\nWe apologize for any (134)___ this may cause and appreciate your patience.",
+      "q": "(134)に入る最も適切な語句を選びなさい。",
+      "c": [
+        "inconvenience",
+        "convenience",
+        "convenient",
+        "inconvenient"
+      ],
+      "a": 0,
+      "ex": "\"any ------- this may cause\" の位置には名詞が必要です。inconvenience（不便）が正解。"
+    },
+    {
+      "passageId": "ADV6-2",
+      "blankNo": 231,
+      "passage": "To: All Department Heads\nFrom: IT Services\nSubject: New Expense Reporting System\n\nBeginning next Monday, all expense reports must be (231)___ through the new OneExpense portal rather than the paper forms previously used. Employees who have not yet completed the mandatory online training session should (232)___ do so before the transition date, as paper submissions will no longer be accepted.\n\nThe new system automatically calculates mileage reimbursement and flags any receipts that appear to be (233)___ or incomplete. Early feedback from the pilot group has been positive, with most users reporting that the submission process now takes less than five minutes.\n\nIf your team has any (234)___ questions during the first week of use, please contact the IT help desk directly rather than waiting for the next scheduled training session.",
+      "q": "(231)に入る最も適切な語句を選びなさい。",
+      "c": [
+        "submitted",
+        "submit",
+        "submission",
+        "submitting"
+      ],
+      "a": 0,
+      "ex": "\"must be -------\" の形は受動態の過去分詞が必要です。submitted が正解。"
+    },
+    {
+      "passageId": "ADV6-2",
+      "blankNo": 232,
+      "passage": "To: All Department Heads\nFrom: IT Services\nSubject: New Expense Reporting System\n\nBeginning next Monday, all expense reports must be (231)___ through the new OneExpense portal rather than the paper forms previously used. Employees who have not yet completed the mandatory online training session should (232)___ do so before the transition date, as paper submissions will no longer be accepted.\n\nThe new system automatically calculates mileage reimbursement and flags any receipts that appear to be (233)___ or incomplete. Early feedback from the pilot group has been positive, with most users reporting that the submission process now takes less than five minutes.\n\nIf your team has any (234)___ questions during the first week of use, please contact the IT help desk directly rather than waiting for the next scheduled training session.",
+      "q": "(232)に入る最も適切な語句を選びなさい。",
+      "c": [
+        "promptly",
+        "prompt",
+        "promptness",
+        "prompted"
+      ],
+      "a": 0,
+      "ex": "動詞 do を修飾する副詞が必要です。promptly（速やかに）が正解。"
+    },
+    {
+      "passageId": "ADV6-2",
+      "blankNo": 233,
+      "passage": "To: All Department Heads\nFrom: IT Services\nSubject: New Expense Reporting System\n\nBeginning next Monday, all expense reports must be (231)___ through the new OneExpense portal rather than the paper forms previously used. Employees who have not yet completed the mandatory online training session should (232)___ do so before the transition date, as paper submissions will no longer be accepted.\n\nThe new system automatically calculates mileage reimbursement and flags any receipts that appear to be (233)___ or incomplete. Early feedback from the pilot group has been positive, with most users reporting that the submission process now takes less than five minutes.\n\nIf your team has any (234)___ questions during the first week of use, please contact the IT help desk directly rather than waiting for the next scheduled training session.",
+      "q": "(233)に入る最も適切な語句を選びなさい。",
+      "c": [
+        "duplicate",
+        "duplication",
+        "duplicated",
+        "duplicating"
+      ],
+      "a": 0,
+      "ex": "\"appear to be ------- or incomplete\" の形で、incomplete と並列する形容詞が必要です。duplicate（重複した）が正解。"
+    },
+    {
+      "passageId": "ADV6-2",
+      "blankNo": 234,
+      "passage": "To: All Department Heads\nFrom: IT Services\nSubject: New Expense Reporting System\n\nBeginning next Monday, all expense reports must be (231)___ through the new OneExpense portal rather than the paper forms previously used. Employees who have not yet completed the mandatory online training session should (232)___ do so before the transition date, as paper submissions will no longer be accepted.\n\nThe new system automatically calculates mileage reimbursement and flags any receipts that appear to be (233)___ or incomplete. Early feedback from the pilot group has been positive, with most users reporting that the submission process now takes less than five minutes.\n\nIf your team has any (234)___ questions during the first week of use, please contact the IT help desk directly rather than waiting for the next scheduled training session.",
+      "q": "(234)に入る最も適切な語句を選びなさい。",
+      "c": [
+        "additional",
+        "addition",
+        "additionally",
+        "add"
+      ],
+      "a": 0,
+      "ex": "名詞 questions を修飾する形容詞が必要です。additional（追加の）が正解。"
+    },
+    {
+      "passageId": "ADV6-3",
+      "blankNo": 331,
+      "passage": "NOTICE: Elevator Maintenance\n\nThe elevators in the east wing will undergo (331)___ maintenance next Tuesday from 8 a.m. to 2 p.m. During this time, employees and visitors should use the west wing elevators or the stairwell located near the main lobby.\n\nWe recognize that this schedule may be (332)___ for employees working on higher floors, and we have arranged for additional staff to assist anyone who needs help during the maintenance window.\n\nOnce the work is complete, the elevators will be inspected by a certified technician (333)___ returning them to regular service. Building management expects the maintenance to be completed on schedule, but reserves the right to extend the window if (334)___ issues arise.\n\nThank you for your patience and understanding.",
+      "q": "(331)に入る最も適切な語句を選びなさい。",
+      "c": [
+        "scheduled",
+        "schedule",
+        "scheduling",
+        "schedules"
+      ],
+      "a": 0,
+      "ex": "scheduled maintenance（予定された保守点検）は頻出のコロケーションです。"
+    },
+    {
+      "passageId": "ADV6-3",
+      "blankNo": 332,
+      "passage": "NOTICE: Elevator Maintenance\n\nThe elevators in the east wing will undergo (331)___ maintenance next Tuesday from 8 a.m. to 2 p.m. During this time, employees and visitors should use the west wing elevators or the stairwell located near the main lobby.\n\nWe recognize that this schedule may be (332)___ for employees working on higher floors, and we have arranged for additional staff to assist anyone who needs help during the maintenance window.\n\nOnce the work is complete, the elevators will be inspected by a certified technician (333)___ returning them to regular service. Building management expects the maintenance to be completed on schedule, but reserves the right to extend the window if (334)___ issues arise.\n\nThank you for your patience and understanding.",
+      "q": "(332)に入る最も適切な語句を選びなさい。",
+      "c": [
+        "inconvenient",
+        "inconvenience",
+        "inconveniently",
+        "inconveniences"
+      ],
+      "a": 0,
+      "ex": "\"may be -------\" の後ろには形容詞が必要です。inconvenient（不便な）が正解。"
+    },
+    {
+      "passageId": "ADV6-3",
+      "blankNo": 333,
+      "passage": "NOTICE: Elevator Maintenance\n\nThe elevators in the east wing will undergo (331)___ maintenance next Tuesday from 8 a.m. to 2 p.m. During this time, employees and visitors should use the west wing elevators or the stairwell located near the main lobby.\n\nWe recognize that this schedule may be (332)___ for employees working on higher floors, and we have arranged for additional staff to assist anyone who needs help during the maintenance window.\n\nOnce the work is complete, the elevators will be inspected by a certified technician (333)___ returning them to regular service. Building management expects the maintenance to be completed on schedule, but reserves the right to extend the window if (334)___ issues arise.\n\nThank you for your patience and understanding.",
+      "q": "(333)に入る最も適切な語句を選びなさい。",
+      "c": [
+        "before",
+        "soon",
+        "then",
+        "instead"
+      ],
+      "a": 0,
+      "ex": "直後の動名詞 returning を導く前置詞 before（〜する前に）が正解です。"
+    },
+    {
+      "passageId": "ADV6-3",
+      "blankNo": 334,
+      "passage": "NOTICE: Elevator Maintenance\n\nThe elevators in the east wing will undergo (331)___ maintenance next Tuesday from 8 a.m. to 2 p.m. During this time, employees and visitors should use the west wing elevators or the stairwell located near the main lobby.\n\nWe recognize that this schedule may be (332)___ for employees working on higher floors, and we have arranged for additional staff to assist anyone who needs help during the maintenance window.\n\nOnce the work is complete, the elevators will be inspected by a certified technician (333)___ returning them to regular service. Building management expects the maintenance to be completed on schedule, but reserves the right to extend the window if (334)___ issues arise.\n\nThank you for your patience and understanding.",
+      "q": "(334)に入る最も適切な語句を選びなさい。",
+      "c": [
+        "unexpected",
+        "expect",
+        "expectation",
+        "expectedly"
+      ],
+      "a": 0,
+      "ex": "名詞 issues を修飾する形容詞が必要です。unexpected（予期しない）が正解。"
+    },
+    {
+      "q": "We are pleased to inform you that the renovation of our main lobby will begin on June 10 and is expected to take approximately six weeks to complete. — [ ___ ] — During this time, the main entrance on Oak Street will be temporarily closed, and employees and visitors should use the side entrance on Birch Avenue instead. We appreciate your patience as we work to modernize our facilities.",
+      "c": [
+        "The renovation of the third-floor conference rooms was completed ahead of schedule last month.",
+        "As a result, access to the building will be affected for the duration of the project.",
+        "The cafeteria renovation has also been finalized ahead of schedule.",
+        "Please direct any questions about the previous phase to the facilities help desk."
+      ],
+      "a": 1,
+      "ex": "直後の文で正面玄関の一時閉鎖というアクセスへの影響が述べられているため、同じ内容を予告する(B)が自然につながります。"
+    },
+    {
+      "q": "Thank you for being a loyal subscriber to our monthly newsletter for the past three years. — [ ___ ] — To continue receiving our content without interruption, please update your payment information by visiting the link below before your current subscription expires on April 30.",
+      "c": [
+        "We regret to inform you that the newsletter will be discontinued at the end of this month.",
+        "Unfortunately, our records show that your current payment method is set to expire soon.",
+        "We hope you will consider recommending our newsletter to a friend or colleague.",
+        "As a token of our appreciation, we have included a complimentary gift with this month's issue."
+      ],
+      "a": 1,
+      "ex": "直後の「支払い情報を更新してください」という依頼につながるのは、支払い方法の期限が近いことを伝える(B)です。"
+    },
+    {
+      "q": "All employees are reminded that visitor badges must be returned to the front desk before leaving the building each day. — [ ___ ] — Employees who repeatedly fail to return a visitor's badge may be required to attend a brief refresher session on building security procedures.",
+      "c": [
+        "Visitors are welcome to tour the building without an escort at any time.",
+        "This policy has been in place since the building's security system was upgraded last year.",
+        "Badges that are not returned by the end of the day will be deactivated and must be reissued at an additional cost.",
+        "The front desk is staffed from 7 a.m. to 7 p.m. on weekdays."
+      ],
+      "a": 2,
+      "ex": "直後の文の「繰り返し違反すると研修」という段階的な結果につながるためには、まず(C)のような最初の結果（バッジの無効化・再発行費用）が示される必要があります。"
+    }
+  ]
+},
+  "ADV7": {
+  "part": 7,
+  "name": "応用",
+  "label": "Part7 応用演習（700点以上向け）",
+  "desc": "冒頭だけでは解けない、文書全体を読む応用問題",
+  "items": [
+    {
+      "docs": [
+        {
+          "label": "Eメール",
+          "text": "Subject: Annual Conference — A Quick Update\n\nDear Ms. Alvarez,\n\nThank you for confirming your attendance at this year's International Logistics Conference. As you may recall, our venue, the Grandview Convention Center, has hosted the event for the past six years without issue.\n\nUnfortunately, the center recently underwent unexpected structural repairs, and as a result, its largest hall is currently unavailable for bookings of our size. We have been in contact with several alternative venues over the past two weeks, and after careful consideration, we have selected the Riverside Exhibition Hall, located roughly 15 minutes from the original site, as our new venue.\n\nAll other details, including the schedule of speakers and workshop sessions, remain unchanged. We understand that this change may require some adjustment to your travel plans, so please visit our website for updated transportation and parking information.\n\nWe look forward to welcoming you at the new location."
+        }
+      ],
+      "q": "What is the main purpose of the email?",
+      "c": [
+        "To promote a new logistics conference venue to the public",
+        "To inform an attendee of a change in the conference venue",
+        "To apologize for cancelling the annual conference",
+        "To request feedback on the previous year's conference"
+      ],
+      "a": 1,
+      "ex": "冒頭だけでは参加確認への御礼に見えますが、本文中盤で「新しい会場を選定した」という本当の目的が明らかになります。"
+    },
+    {
+      "docs": [
+        {
+          "label": "Eメール",
+          "text": "Subject: Annual Conference — A Quick Update\n\nDear Ms. Alvarez,\n\nThank you for confirming your attendance at this year's International Logistics Conference. As you may recall, our venue, the Grandview Convention Center, has hosted the event for the past six years without issue.\n\nUnfortunately, the center recently underwent unexpected structural repairs, and as a result, its largest hall is currently unavailable for bookings of our size. We have been in contact with several alternative venues over the past two weeks, and after careful consideration, we have selected the Riverside Exhibition Hall, located roughly 15 minutes from the original site, as our new venue.\n\nAll other details, including the schedule of speakers and workshop sessions, remain unchanged. We understand that this change may require some adjustment to your travel plans, so please visit our website for updated transportation and parking information.\n\nWe look forward to welcoming you at the new location."
+        }
+      ],
+      "q": "What is suggested about Ms. Alvarez?",
+      "c": [
+        "She has attended the conference every year.",
+        "She works at the Riverside Exhibition Hall.",
+        "She will need to update her travel arrangements.",
+        "She requested the venue change."
+      ],
+      "a": 2,
+      "ex": "\"this change may require some adjustment to your travel plans\" という一文から、交通手段の見直しが必要になることが読み取れます。"
+    },
+    {
+      "docs": [
+        {
+          "label": "社内メモ",
+          "text": "Subject: Updated Travel Reimbursement Policy\n\nEffective immediately, all employees submitting travel expense reports must include itemized receipts for any single expense exceeding $25. Previously, this threshold was set at $50, but due to a recent increase in reporting discrepancies, the finance department has decided to lower it.\n\nReports must be submitted within 30 days of the trip's end date. Reports submitted between 31 and 60 days late will be subject to a 10% processing fee, deducted directly from the reimbursement amount. Reports submitted more than 60 days after the trip will not be processed, and the expenses will not be reimbursed.\n\nEmployees who traveled internationally should also attach a copy of the currency exchange rate used for conversion, as the finance team will no longer perform this calculation manually."
+        }
+      ],
+      "q": "According to the memo, what is indicated about the former receipt requirement?",
+      "c": [
+        "It applied only to international travel.",
+        "It required receipts for expenses over $50.",
+        "It has been removed entirely.",
+        "It allowed a longer reporting window."
+      ],
+      "a": 1,
+      "ex": "\"Previously, this threshold was set at $50\" という一文がポイントです。\"previously\" という語に注目する必要があります。"
+    },
+    {
+      "docs": [
+        {
+          "label": "社内メモ",
+          "text": "Subject: Updated Travel Reimbursement Policy\n\nEffective immediately, all employees submitting travel expense reports must include itemized receipts for any single expense exceeding $25. Previously, this threshold was set at $50, but due to a recent increase in reporting discrepancies, the finance department has decided to lower it.\n\nReports must be submitted within 30 days of the trip's end date. Reports submitted between 31 and 60 days late will be subject to a 10% processing fee, deducted directly from the reimbursement amount. Reports submitted more than 60 days after the trip will not be processed, and the expenses will not be reimbursed.\n\nEmployees who traveled internationally should also attach a copy of the currency exchange rate used for conversion, as the finance team will no longer perform this calculation manually."
+        }
+      ],
+      "q": "An employee submits a travel report 45 days after returning from a trip. According to the memo, what will most likely happen?",
+      "c": [
+        "The report will be rejected outright.",
+        "The reimbursement will be reduced by 10%.",
+        "The employee must resubmit with new receipts.",
+        "The report will be processed without any penalty."
+      ],
+      "a": 1,
+      "ex": "45日は「31日から60日」の範囲に含まれるため、10％の処理手数料が差し引かれます。"
+    },
+    {
+      "docs": [
+        {
+          "label": "社内メモ",
+          "text": "Subject: Updated Travel Reimbursement Policy\n\nEffective immediately, all employees submitting travel expense reports must include itemized receipts for any single expense exceeding $25. Previously, this threshold was set at $50, but due to a recent increase in reporting discrepancies, the finance department has decided to lower it.\n\nReports must be submitted within 30 days of the trip's end date. Reports submitted between 31 and 60 days late will be subject to a 10% processing fee, deducted directly from the reimbursement amount. Reports submitted more than 60 days after the trip will not be processed, and the expenses will not be reimbursed.\n\nEmployees who traveled internationally should also attach a copy of the currency exchange rate used for conversion, as the finance team will no longer perform this calculation manually."
+        }
+      ],
+      "q": "According to the memo, why should employees who traveled internationally attach a copy of the currency exchange rate?",
+      "c": [
+        "Because international receipts are no longer accepted",
+        "Because the finance team will no longer calculate it manually",
+        "Because the exchange rate changes weekly",
+        "Because international trips require separate approval"
+      ],
+      "a": 1,
+      "ex": "\"the finance team will no longer perform this calculation manually\" から、手作業での計算を廃止したためだとわかります。"
+    },
+    {
+      "docs": [
+        {
+          "label": "記事",
+          "text": "Local Firm Secures Major Contract\n\nBaytown Manufacturing announced this week that it has secured a multi-year contract with Delcorp Industries to supply precision components for its new assembly line. The agreement, valued at an estimated $4.2 million, is expected to create as many as 30 new positions at the Baytown facility over the next two years.\n\nCompany spokesperson Rena Oduya noted that the firm's reputation for consistent quality control — built over more than a decade of partnerships with regional manufacturers — was central to winning the bid over several larger competitors. \"This contract allows us to expand confidently,\" Oduya said, \"because the terms guarantee a stable, long-term revenue stream.\""
+        }
+      ],
+      "q": "The word \"secured\" in paragraph 1, line 1, is closest in meaning to",
+      "c": [
+        "protected",
+        "fastened",
+        "obtained",
+        "guarded"
+      ],
+      "a": 2,
+      "ex": "secure は「守る」という意味で覚えている人が多いですが、ここでは「契約を獲得した」という意味で使われています。"
+    },
+    {
+      "docs": [
+        {
+          "label": "記事",
+          "text": "Local Firm Secures Major Contract\n\nBaytown Manufacturing announced this week that it has secured a multi-year contract with Delcorp Industries to supply precision components for its new assembly line. The agreement, valued at an estimated $4.2 million, is expected to create as many as 30 new positions at the Baytown facility over the next two years.\n\nCompany spokesperson Rena Oduya noted that the firm's reputation for consistent quality control — built over more than a decade of partnerships with regional manufacturers — was central to winning the bid over several larger competitors. \"This contract allows us to expand confidently,\" Oduya said, \"because the terms guarantee a stable, long-term revenue stream.\""
+        }
+      ],
+      "q": "The word \"central\" in paragraph 2 is closest in meaning to",
+      "c": [
+        "middle",
+        "essential",
+        "downtown",
+        "balanced"
+      ],
+      "a": 1,
+      "ex": "central は地理的な「中心の」という意味だけでなく、ここでは「重要な」という比喩的な意味で使われています。"
+    },
+    {
+      "docs": [
+        {
+          "label": "通知",
+          "text": "Notice: New Parking Permit System\n\nStarting September 1, all employees must display a valid digital parking permit on their vehicle's dashboard to park in the Main Street garage. Permits can be requested through the employee portal and will be issued within three business days of application. There is no fee for the digital permit itself, though a one-time $15 processing fee applies to replace a lost or damaged physical permit tag for employees who opt out of the digital system.\n\nEmployees who do not register a permit by August 25 may be subject to towing at their own expense beginning September 1. Visitors and contractors will continue to use the temporary pass system managed by the front desk, which remains unchanged.\n\nFor questions regarding permit registration, employees should contact the Facilities Office rather than Human Resources, as HR will not have access to the permit database."
+        }
+      ],
+      "q": "What is NOT indicated about the new parking permit system?",
+      "c": [
+        "It takes effect on September 1.",
+        "It can be requested online.",
+        "It requires an annual renewal fee.",
+        "It does not apply to visitors."
+      ],
+      "a": 2,
+      "ex": "紛失・破損した物理タグの再発行に一度きり15ドルの手数料がかかるとは書かれていますが、「年次更新料」については一切触れられていません。"
+    },
+    {
+      "docs": [
+        {
+          "label": "Eメール",
+          "text": "Subject: Updated Remote Work Guidelines\n\nEffective next month, employees may work remotely up to two days per week, provided they have received written approval from their direct supervisor. Employees who wish to work remotely must submit a request through the HR portal at least one week in advance.\n\nAll remote work days must overlap with core collaboration hours of 10 a.m. to 3 p.m., during which employees are expected to be reachable by phone or messaging. Equipment such as laptops and monitors will not be provided for remote use; employees are responsible for supplying their own equipment that meets the company's minimum technical requirements.\n\nEmployees in customer-facing roles, including the sales and support teams, are not eligible for this policy at this time, as their presence in the office is considered essential to maintaining service quality."
+        }
+      ],
+      "q": "What is NOT indicated about the new remote work policy?",
+      "c": [
+        "It requires advance approval from a supervisor.",
+        "It allows up to two remote days per week.",
+        "The company will provide remote work equipment.",
+        "It does not apply to certain customer-facing roles."
+      ],
+      "a": 2,
+      "ex": "本文には「機材は支給されない」と明記されており、(C)は本文と正反対の内容です。"
+    },
+    {
+      "docs": [
+        {
+          "label": "Eメール",
+          "text": "Hi Daniel,\n\nI just got off the phone with the Hartwell account team. They've asked to move our quarterly review meeting from the 14th to the 21st because their regional director will be traveling. I know you already blocked time for site visits that week, so I wanted to check with you before confirming anything.\n\nAlso, they mentioned they're reconsidering the scope of the maintenance contract renewal — apparently a competitor offered a lower rate for the same service tier. I don't think we should match the price outright, but it might be worth preparing a revised proposal that emphasizes our response-time guarantee, since that's something competitors in this market rarely offer.\n\nLet me know your availability for the 21st when you get a chance.\n\nBest,\nPriya"
+        }
+      ],
+      "q": "What is suggested about the Hartwell account?",
+      "c": [
+        "It will be cancelled if the price is not matched.",
+        "Its renewal may be at risk due to competitor pricing.",
+        "The regional director requested a lower rate personally.",
+        "Daniel has already met with the Hartwell account team."
+      ],
+      "a": 1,
+      "ex": "「競合が低価格を提示してきた」「値下げには応じず別の提案を用意すべき」という2つの情報を組み合わせることで、契約更新がリスクにさらされている可能性が読み取れます。"
+    },
+    {
+      "docs": [
+        {
+          "label": "Eメール",
+          "text": "Hi Marcus,\n\nI wanted to give you a heads-up before tomorrow's client call. I reviewed the latest draft of the proposal, and I noticed the delivery timeline we quoted is actually two weeks shorter than what our production team confirmed last week. I haven't said anything to the client yet since I wanted to check with you first.\n\nGiven how competitive this bid was, I understand why sales might have wanted to quote an aggressive timeline, but I don't think we should present numbers that production hasn't signed off on. Let me know if you'd like me to raise it on the call, or if you'd rather sales handle the conversation with the client directly.\n\nThanks,\nElena"
+        }
+      ],
+      "q": "What does Elena imply about the proposal's delivery timeline?",
+      "c": [
+        "It was approved by the production team.",
+        "It may not be realistic given the production team's input.",
+        "It was deliberately extended to win the bid.",
+        "It has already been presented to the client."
+      ],
+      "a": 1,
+      "ex": "「生産チームが確認した期間より2週間短い」「生産チームの承認がない数値は提示すべきでない」という記述から、納期が非現実的である可能性が示唆されています。"
+    },
+    {
+      "docs": [
+        {
+          "label": "オンラインチャット",
+          "text": "Megan Price [10:02 AM]: Hey, did the client confirm the new deadline for the Hendricks project?\nTom Alvarez [10:03 AM]: Not yet. I sent the revised timeline this morning but haven't heard back.\nMegan Price [10:04 AM]: We really can't afford another delay on this one after the last round of changes.\nTom Alvarez [10:05 AM]: Tell me about it.\nMegan Price [10:06 AM]: Should I give them a call directly, or do you want to handle it?\nTom Alvarez [10:07 AM]: I've got a meeting until noon. Go ahead and take the wheel on this one."
+        }
+      ],
+      "q": "At 10:05 AM, what does Mr. Alvarez most likely mean when he writes, \"Tell me about it\"?",
+      "c": [
+        "He wants Ms. Price to explain the situation in more detail.",
+        "He has not been informed about the project delay.",
+        "He agrees strongly with what Ms. Price just said.",
+        "He is asking for a summary of the client's feedback."
+      ],
+      "a": 2,
+      "ex": "\"Tell me about it\" は「まったくその通り」という強い同意を表す口語表現です。文字通りの意味で捉えると誤答を選んでしまいます。"
+    },
+    {
+      "docs": [
+        {
+          "label": "オンラインチャット",
+          "text": "Megan Price [10:02 AM]: Hey, did the client confirm the new deadline for the Hendricks project?\nTom Alvarez [10:03 AM]: Not yet. I sent the revised timeline this morning but haven't heard back.\nMegan Price [10:04 AM]: We really can't afford another delay on this one after the last round of changes.\nTom Alvarez [10:05 AM]: Tell me about it.\nMegan Price [10:06 AM]: Should I give them a call directly, or do you want to handle it?\nTom Alvarez [10:07 AM]: I've got a meeting until noon. Go ahead and take the wheel on this one."
+        }
+      ],
+      "q": "What does Mr. Alvarez mean when he writes, \"Go ahead and take the wheel on this one\"?",
+      "c": [
+        "He will drive to the client's office.",
+        "He wants Ms. Price to take charge of contacting the client.",
+        "He is unable to make a decision.",
+        "He is transferring the project to a different team."
+      ],
+      "a": 1,
+      "ex": "take the wheel は比喩的に「主導権を握る、担当する」という意味です。文字通りの意味に引きずられないようにしましょう。"
+    },
+    {
+      "docs": [
+        {
+          "label": "Document 1 - Notice",
+          "text": "Westfield Business Park — Annual Tenant Appreciation Discount\n\nAll tenants who have held a lease for three consecutive years or more as of January 1 are eligible for a 15% reduction on their next renewal term, provided their account has no outstanding balance. Eligible tenants must submit a renewal request to the property office by February 15 to claim the discount; requests submitted after this date will not be eligible, regardless of tenancy length."
+        },
+        {
+          "label": "Document 2 - Email",
+          "text": "Subject: Renewal Request — Unit 204\n\nDear Property Office,\n\nI am writing to submit our renewal request for Unit 204. Our firm signed its original lease on November 3, three years ago, and we have maintained the unit continuously since then. I do want to flag that we have a small outstanding balance from last month's utility overage, which we plan to settle by the end of this week. Please let me know if you need anything further to process our renewal.\n\nSincerely,\nDana Whitfield\n(Sent: February 10)"
+        }
+      ],
+      "q": "What can be concluded about Unit 204's eligibility for the discount?",
+      "c": [
+        "It qualifies because the request was submitted before February 15.",
+        "It does not qualify because of the outstanding balance requirement.",
+        "It does not qualify because the lease has not reached three years.",
+        "It qualifies because the tenant contacted the property office directly."
+      ],
+      "a": 1,
+      "ex": "文書1の条件は「3年以上の入居」かつ「未払い残高がないこと」の両方です。文書2では未払い残高があると書かれているため、精算予定であっても条件を満たしていません。"
+    },
+    {
+      "docs": [
+        {
+          "label": "Document 1 - Notice",
+          "text": "Course Registration Reminder — Spring Professional Development Series\n\nAll employees wishing to enroll in a Spring professional development course must submit their registration by March 1. Employees may enroll in up to two courses per term at no cost; a third course may be added for a $75 fee per course. Managers must co-sign any registration request submitted after the March 1 deadline."
+        },
+        {
+          "label": "Document 2 - Email",
+          "text": "Subject: Registration for Spring Courses\n\nDear Training Office,\n\nI'd like to register for three courses this spring: Advanced Excel, Project Management Basics, and Business Writing. I know the deadline was March 1, but I was traveling for work and am submitting this on March 4. My manager, Elena Cho, has been copied on this email and approves this request.\n\nBest,\nRaj Patel"
+        }
+      ],
+      "q": "What can be concluded about Mr. Patel's registration?",
+      "c": [
+        "He will not be charged any fee since all three courses were requested together.",
+        "He must pay a $75 fee for one course and have obtained his manager's co-signature.",
+        "His registration will be rejected because it was submitted after the deadline.",
+        "He is only eligible to enroll in two of the three requested courses."
+      ],
+      "a": 1,
+      "ex": "文書1より3科目目には75ドルの追加料金、期限後の申請には上司の承認が必要という条件があり、文書2ではその両方（3科目・上司Elena Choの承認）が満たされていることがわかります。"
+    }
+  ]
+}
 };
 
 /* ================= APP STATE ================= */
@@ -4530,6 +5277,16 @@ let currentIndex = 0;
 let currentAnswers = [];
 let quizItems = [];
 let activePartFilter = 'all';
+
+const PART_TIME_LIMIT_SEC = {5:20, 6:35, 7:60};
+let timerEnabled = true;
+try {
+  const savedTimerPref = localStorage.getItem('timerEnabled');
+  if (savedTimerPref !== null) timerEnabled = savedTimerPref === 'true';
+} catch(e){}
+let questionStartMs = 0;
+let timerIntervalId = null;
+let timerLimitSec = 0;
 
 const menuScreen = document.getElementById('menuScreen');
 const quizScreen = document.getElementById('quizScreen');
@@ -4579,10 +5336,11 @@ function buildMenu(){
     grid.className = 'menu-grid';
     keysInPart.forEach(key=>{
       const p = PATTERNS[key];
+      const isAdvanced = key.startsWith('ADV');
       const btn = document.createElement('button');
-      btn.className = 'pattern-card';
+      btn.className = 'pattern-card' + (isAdvanced ? ' advanced' : '');
       btn.innerHTML = `
-        <span class="tag">${key}</span>
+        <span class="tag">${isAdvanced ? '応用' : key}</span>
         <span class="info">
           <h3>${p.label}</h3>
           <p>${p.desc}</p>
@@ -4606,8 +5364,69 @@ function startQuiz(key){
   quizScreen.classList.remove('hidden');
   document.getElementById('quizPatternLabel').textContent = `${key}：${PATTERNS[key].label}`;
   headerChip.textContent = `${PATTERNS[key].label} 演習中`;
+  document.getElementById('timerToggle').checked = timerEnabled;
   renderQuestion();
 }
+
+function startQuestionTimer(){
+  clearInterval(timerIntervalId);
+  const timerCount = document.getElementById('timerCount');
+  if (!timerEnabled){
+    timerCount.textContent = '';
+    timerCount.classList.remove('warn');
+    return;
+  }
+  timerLimitSec = PART_TIME_LIMIT_SEC[PATTERNS[currentPatternKey].part] || 30;
+  questionStartMs = Date.now();
+  updateTimerDisplay();
+  timerIntervalId = setInterval(updateTimerDisplay, 250);
+}
+
+function updateTimerDisplay(){
+  const timerCount = document.getElementById('timerCount');
+  const elapsed = (Date.now() - questionStartMs) / 1000;
+  const remaining = Math.max(0, timerLimitSec - elapsed);
+  timerCount.textContent = `残り ${Math.ceil(remaining)} 秒`;
+  timerCount.classList.toggle('warn', remaining <= 5);
+  if (remaining <= 0){
+    clearInterval(timerIntervalId);
+    handleTimeout();
+  }
+}
+
+function stopQuestionTimer(){
+  clearInterval(timerIntervalId);
+}
+
+function getElapsedSec(){
+  return (Date.now() - questionStartMs) / 1000;
+}
+
+function handleTimeout(){
+  const item = quizItems[currentIndex];
+  const buttons = document.querySelectorAll('#choicesArea .choice-btn');
+  buttons.forEach(b=>b.disabled = true);
+  buttons[item.a].classList.add('correct');
+
+  currentAnswers.push({correct:false, chosen:null, elapsedSec:timerLimitSec, overTime:true, timedOut:true});
+
+  const explainBox = document.getElementById('explainBox');
+  const resultTag = document.getElementById('resultTag');
+  resultTag.textContent = '⏰ 時間切れ';
+  resultTag.className = 'result-tag ng';
+  document.getElementById('explainText').textContent = item.ex;
+  explainBox.classList.add('show');
+
+  document.getElementById('nextBtn').disabled = false;
+}
+
+document.getElementById('timerToggle').addEventListener('change', (e)=>{
+  timerEnabled = e.target.checked;
+  try{ localStorage.setItem('timerEnabled', timerEnabled); }catch(err){}
+  if (!quizScreen.classList.contains('hidden')){
+    startQuestionTimer();
+  }
+});
 
 function renderPassages(item){
   const passagesRow = document.getElementById('passagesRow');
@@ -4663,9 +5482,12 @@ function renderQuestion(){
 
   document.getElementById('explainBox').classList.remove('show');
   document.getElementById('nextBtn').disabled = true;
+
+  startQuestionTimer();
 }
 
 function selectAnswer(idx){
+  stopQuestionTimer();
   const item = quizItems[currentIndex];
   const buttons = document.querySelectorAll('#choicesArea .choice-btn');
   buttons.forEach(b=>b.disabled = true);
@@ -4676,7 +5498,9 @@ function selectAnswer(idx){
     buttons[idx].classList.add('wrong');
   }
 
-  currentAnswers.push({correct:isCorrect, chosen:idx});
+  const elapsedSec = timerEnabled ? getElapsedSec() : null;
+  const overTime = timerEnabled ? elapsedSec > timerLimitSec : false;
+  currentAnswers.push({correct:isCorrect, chosen:idx, elapsedSec, overTime});
 
   const explainBox = document.getElementById('explainBox');
   const resultTag = document.getElementById('resultTag');
@@ -4702,6 +5526,7 @@ document.getElementById('toMenuBtn').addEventListener('click', backToMenu);
 document.getElementById('retryBtn').addEventListener('click', ()=>startQuiz(currentPatternKey));
 
 function backToMenu(){
+  stopQuestionTimer();
   quizScreen.classList.add('hidden');
   resultScreen.classList.add('hidden');
   menuScreen.classList.remove('hidden');
@@ -4709,6 +5534,7 @@ function backToMenu(){
 }
 
 function showResult(){
+  stopQuestionTimer();
   quizScreen.classList.add('hidden');
   resultScreen.classList.remove('hidden');
   const correctCount = currentAnswers.filter(a=>a.correct).length;
@@ -4718,6 +5544,16 @@ function showResult(){
   document.getElementById('scoreHuge').innerHTML = `${correctCount}<span>/${total}</span>`;
   document.getElementById('scoreRate').textContent = `正答率 ${rate}%`;
   headerChip.textContent = `${PATTERNS[currentPatternKey].label}：正答率 ${rate}%`;
+
+  const timeSummary = document.getElementById('timeSummary');
+  const timedAnswers = currentAnswers.filter(a=>a.elapsedSec != null);
+  if (timedAnswers.length){
+    const avgSec = timedAnswers.reduce((s,a)=>s+a.elapsedSec, 0) / timedAnswers.length;
+    const overCount = timedAnswers.filter(a=>a.overTime).length;
+    timeSummary.textContent = `平均解答時間 ${avgSec.toFixed(1)}秒 ／ 時間オーバー ${overCount}問`;
+  } else {
+    timeSummary.textContent = '';
+  }
 
   if(window.firebaseSaveScore){
     window.firebaseSaveScore({
@@ -4734,8 +5570,13 @@ function showResult(){
     const ans = currentAnswers[i];
     const div = document.createElement('div');
     div.className = 'review-item';
+    let timeInfo = '';
+    if (ans.elapsedSec != null){
+      timeInfo = ` ／ 解答時間 ${Math.round(ans.elapsedSec)}秒${ans.overTime ? '（⏰時間オーバー）' : ''}`;
+    }
+    const chosenLabel = ans.chosen != null ? `(${letters[ans.chosen]})` : '未回答';
     div.innerHTML = `<span class="mark ${ans.correct?'ok':'ng'}">${ans.correct?'○':'×'}</span>
-      <span>第${i+1}問：正解 (${letters[item.a]}) ${item.c[item.a]}${ans.correct?'':' ／ あなたの解答 ('+letters[ans.chosen]+')'}</span>`;
+      <span>第${i+1}問：正解 (${letters[item.a]}) ${item.c[item.a]}${ans.correct?'':' ／ あなたの解答 '+chosenLabel}${timeInfo}</span>`;
     reviewList.appendChild(div);
   });
 }
