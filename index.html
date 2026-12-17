@@ -5385,12 +5385,14 @@ function startQuestionTimer(){
 function updateTimerDisplay(){
   const timerCount = document.getElementById('timerCount');
   const elapsed = (Date.now() - questionStartMs) / 1000;
-  const remaining = Math.max(0, timerLimitSec - elapsed);
-  timerCount.textContent = `残り ${Math.ceil(remaining)} 秒`;
-  timerCount.classList.toggle('warn', remaining <= 5);
-  if (remaining <= 0){
-    clearInterval(timerIntervalId);
-    handleTimeout();
+  const remaining = timerLimitSec - elapsed;
+  if (remaining > 0){
+    timerCount.textContent = `残り ${Math.ceil(remaining)} 秒`;
+    timerCount.classList.toggle('warn', remaining <= 5);
+  } else {
+    const over = elapsed - timerLimitSec;
+    timerCount.textContent = `⏰ 時間オーバー +${Math.ceil(over)} 秒`;
+    timerCount.classList.add('warn');
   }
 }
 
@@ -5400,24 +5402,6 @@ function stopQuestionTimer(){
 
 function getElapsedSec(){
   return (Date.now() - questionStartMs) / 1000;
-}
-
-function handleTimeout(){
-  const item = quizItems[currentIndex];
-  const buttons = document.querySelectorAll('#choicesArea .choice-btn');
-  buttons.forEach(b=>b.disabled = true);
-  buttons[item.a].classList.add('correct');
-
-  currentAnswers.push({correct:false, chosen:null, elapsedSec:timerLimitSec, overTime:true, timedOut:true});
-
-  const explainBox = document.getElementById('explainBox');
-  const resultTag = document.getElementById('resultTag');
-  resultTag.textContent = '⏰ 時間切れ';
-  resultTag.className = 'result-tag ng';
-  document.getElementById('explainText').textContent = item.ex;
-  explainBox.classList.add('show');
-
-  document.getElementById('nextBtn').disabled = false;
 }
 
 document.getElementById('timerToggle').addEventListener('change', (e)=>{
@@ -5547,10 +5531,11 @@ function showResult(){
 
   const timeSummary = document.getElementById('timeSummary');
   const timedAnswers = currentAnswers.filter(a=>a.elapsedSec != null);
+  let avgTimeSec = null, overTimeCount = null;
   if (timedAnswers.length){
-    const avgSec = timedAnswers.reduce((s,a)=>s+a.elapsedSec, 0) / timedAnswers.length;
-    const overCount = timedAnswers.filter(a=>a.overTime).length;
-    timeSummary.textContent = `平均解答時間 ${avgSec.toFixed(1)}秒 ／ 時間オーバー ${overCount}問`;
+    avgTimeSec = Number((timedAnswers.reduce((s,a)=>s+a.elapsedSec, 0) / timedAnswers.length).toFixed(1));
+    overTimeCount = timedAnswers.filter(a=>a.overTime).length;
+    timeSummary.textContent = `平均解答時間 ${avgTimeSec}秒 ／ 時間オーバー ${overTimeCount}問`;
   } else {
     timeSummary.textContent = '';
   }
@@ -5559,7 +5544,8 @@ function showResult(){
     window.firebaseSaveScore({
       type:'quiz',
       label:PATTERNS[currentPatternKey].label,
-      correct:correctCount, total, rate
+      correct:correctCount, total, rate,
+      avgTimeSec, overTimeCount
     });
   }
 
@@ -6622,14 +6608,18 @@ if(location.hash){
         const dt = d.createdAt && d.createdAt.toDate ? d.createdAt.toDate() : null;
         if(dt) dateKeys.add(formatDateKey(dt));
         const dateStr = dt ? dt.toLocaleString('ja-JP') : '';
+        const timeInfo = d.avgTimeSec != null
+          ? `平均${d.avgTimeSec}秒${d.overTimeCount ? '／オーバー'+d.overTimeCount+'問' : ''}`
+          : '-';
         rows.push(`<tr class="score-history-row">
           <td>${dateStr}</td>
           <td>${d.label != null ? d.label : ''}</td>
           <td>${d.correct}/${d.total}</td>
           <td class="${d.rate>=70?'rate-ok':''}">${d.rate}%</td>
+          <td>${timeInfo}</td>
         </tr>`);
       });
-      area.innerHTML = `<table class="info-table"><thead><tr><th>日時</th><th>演習</th><th>得点</th><th>正答率</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+      area.innerHTML = `<table class="info-table"><thead><tr><th>日時</th><th>演習</th><th>得点</th><th>正答率</th><th>解答時間</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
       renderAchievement(achvArea, quizCorrect, quizTotal);
       renderStreak(computeStreak(dateKeys));
     }catch(err){
@@ -6659,7 +6649,7 @@ if(location.hash){
   window.firebaseSaveScore = function(data){
     const user = auth.currentUser;
     if(!user) return;
-    addDoc(collection(db,'scores'), {
+    const payload = {
       uid: user.uid,
       type: data.type,
       label: data.label,
@@ -6667,7 +6657,10 @@ if(location.hash){
       total: data.total,
       rate: data.rate,
       createdAt: serverTimestamp()
-    }).catch(err=>console.error('score save failed', err));
+    };
+    if (data.avgTimeSec != null) payload.avgTimeSec = data.avgTimeSec;
+    if (data.overTimeCount != null) payload.overTimeCount = data.overTimeCount;
+    addDoc(collection(db,'scores'), payload).catch(err=>console.error('score save failed', err));
   };
 </script>
 </body>
